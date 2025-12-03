@@ -1,0 +1,12 @@
+{
+  "usuarios": [
+    {
+      "id": "a591",
+      "nome": "karol",
+      "email": "karol123@gmail.com",
+      "senha": "123",
+      "token": ""
+    }
+  ],
+  "notifications": []
+}
