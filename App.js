@@ -1,4 +1,4 @@
-
+// ================= IMPORTAÇÕES ======================
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -16,9 +16,9 @@ import axios from "axios";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 
-const API = "http://192.168.56.1:3000/usuarios";// O EXPO SO PEGA COM ENDEREÇO IP, DE ACORDO COM O CHATTTTTTTTTTTTTTTTTTTTTTTT, NÃO TA DANDO ERRO PLMDSSSSSS
+const API = "http://10.31.33.16:3000/usuarios";
 
-
+// CONFIGURAÇÕES DO EXPO NOTIFICATIONS
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -26,7 +26,6 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false
   }),
 });
-
 
 export default function App() {
   const [expoToken, setExpoToken] = useState("");
@@ -42,11 +41,10 @@ export default function App() {
   const [mensagem, setMensagem] = useState("");
   const [destino, setDestino] = useState(null);
 
- 
   const notificationListener = useRef();
   const responseListener = useRef();
 
- 
+  // ================== USE EFFECT PARA TOKEN ====================
   useEffect(() => {
     registerPushToken().then((token) => {
       if (token) setExpoToken(token);
@@ -68,11 +66,11 @@ export default function App() {
     };
   }, []);
 
-
+  // ================== GERAR TOKEN ====================
   async function registerPushToken() {
     try {
       if (!Device.isDevice) {
-        alert("Precisa usar um celular físico!");
+        alert("Use um celular físico para gerar o token!");
         return null;
       }
 
@@ -106,10 +104,10 @@ export default function App() {
     }
   }
 
-
+  // ================== CADASTRAR ====================
   async function cadastrar() {
-    if (!nome || !email || !senha) {
-      alert("Preencha tudo!");
+    if (!nome || !email || !senha || !expoToken) {
+      alert("Preencha todos os campos, incluindo o token!");
       return;
     }
 
@@ -128,6 +126,7 @@ export default function App() {
     }
   }
 
+  // ================== LOGIN ====================
   async function logar() {
     try {
       const { data } = await axios.get(`${API}?email=${email}&senha=${senha}`);
@@ -145,13 +144,13 @@ export default function App() {
     }
   }
 
+  // ================== CARREGAR USUARIOS ====================
   async function carregarUsuarios() {
     const { data } = await axios.get(API);
-    // remove o logado
     setUsuarios(data.filter((u) => u.id !== usuarioLogado?.id));
   }
 
-  
+  // ================== ENVIAR NOTIFICAÇÃO ====================
   async function enviarNotificacao() {
     if (!mensagem.trim()) {
       alert("Digite uma mensagem");
@@ -174,6 +173,9 @@ export default function App() {
     }
   }
 
+  // ================== TELAS ====================
+
+  // ---------- LOGIN ----------
   if (tela === "login") {
     return (
       <View style={styles.container}>
@@ -196,24 +198,38 @@ export default function App() {
     );
   }
 
-  // ---- Tela de Cadastro ----
+  // ---------- CADASTRO ----------
   if (tela === "cadastro") {
     return (
       <View style={styles.container}>
         <Text style={styles.titulo}>Cadastro</Text>
 
-        <TextInput placeholder="Nome" style={styles.input}
-          onChangeText={setNome} />
+        <TextInput
+          placeholder="Nome"
+          style={styles.input}
+          onChangeText={setNome}
+        />
 
-        <TextInput placeholder="Email" style={styles.input}
-          onChangeText={setEmail} />
+        <TextInput
+          placeholder="Email"
+          style={styles.input}
+          onChangeText={setEmail}
+        />
 
-        <TextInput placeholder="Senha" secureTextEntry style={styles.input}
-          onChangeText={setSenha} />
+        <TextInput
+          placeholder="Senha"
+          secureTextEntry
+          style={styles.input}
+          onChangeText={setSenha}
+        />
 
-        <Text style={{ marginTop: 10, color: "gray" }}>
-          Token será gerado automaticamente
-        </Text>
+        {/* CAMPO PARA DIGITAR O TOKEN MANUALMENTE */}
+        <TextInput
+          placeholder="Token (Expo Push Token)"
+          style={styles.input}
+          onChangeText={setExpoToken}
+          value={expoToken}
+        />
 
         <TouchableOpacity style={styles.btn} onPress={cadastrar}>
           <Text style={styles.btnTxt}>Cadastrar</Text>
@@ -226,7 +242,7 @@ export default function App() {
     );
   }
 
-  // ---- Tela Principal ----
+  // ---------- HOME (LISTA DE USUÁRIOS) ----------
   return (
     <View style={styles.container}>
       <Text style={styles.titulo}>Usuários</Text>
@@ -250,7 +266,7 @@ export default function App() {
         )}
       />
 
-      {/* Modal para enviar notificação */}
+      {/* Modal */}
       <Modal visible={modalVisible} transparent animationType="slide">
         <View style={styles.modalFundo}>
           <View style={styles.modalArea}>
